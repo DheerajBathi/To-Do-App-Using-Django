@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-2">
+    <h3>You have <i>{{count}}</i> incomplete task{{ count|pluralize:"s" }}</h3>
+</div>
+
+<form method="GET" class="search-bar">
+    <input type="text" name="search-area" placeholder="Search tasks..." value="{{search_input}}">
+    <button class="btn" type="submit">Search</button>
+</form>
+
+<div class="mb-2">
+    <a href="{% url 'task-create' %}" class="btn">➕ Add New Task</a>
+</div>
+
+<div class="task-items-wrapper">
+    {% for task in tasks %}
+    <div class="task-wrapper">
+        <div class="task-title">
+            <div style="display:flex; align-items:center;">
+                {% if task.is_completed %}
+                    <span class="task-complete-icon"></span>
+                    <i class="task-title-text task-complete">{{task.title}}</i>
+                {% else %}
+                    <span class="task-incomplete-icon"></span>
+                    <span class="task-title-text">{{task.title}}</span>
+                {% endif %}
+            </div>
+            <div class="task-meta">
+                {% if task.category %}
+                <span class="badge">{{task.category.name}}</span>
+                {% endif %}
+                <span class="badge priority-{{task.priority}}">Priority: {{task.get_priority_display}}</span>
+                {% if task.due_date %}
+                <span class="badge">Due: {{task.due_date|date:"M d, Y"}}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="task-controls">
+            <a href="{% url 'task-update' task.id %}" title="Edit">✏️</a>
+            <a href="{% url 'task-delete' task.id %}" title="Delete" style="color:var(--danger)">🗑️</a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align:center; padding-top: 2rem; color:var(--text-secondary);">
+        <p>No items in list.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock content %}
